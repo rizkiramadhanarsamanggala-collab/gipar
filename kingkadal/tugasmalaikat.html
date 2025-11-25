@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Cek Umur</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(180deg,#b2fc05,#05fb57);
+    }
+    .card {
+      background: rgb(17, 254, 4);
+      padding: 22px;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(10, 15, 1, 0.08);
+      width: 340px;
+      text-align: center;
+    }
+    h1 { font-size: 30px; margin: 0 0 12px; }
+    p.small { color: #0d0c0c; font-size: 20px; margin-top: 6px; }
+    input[type="date"], input[type="number"], select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      box-sizing: border-box;
+      font-size: 15px;
+    }
+    .row { display:flex; gap:8px; margin-top:10px; }
+    .row > * { flex:1; }
+    button {
+      margin-top: 14px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      background: linear-gradient(90deg,#fe0303,#f4e800);
+      color: rgb(251, 248, 248);
+    }
+    #hasil {
+      margin-top: 14px;
+      font-weight: 700;
+      min-height: 44px;
+    }
+
+    /* Tombol GitHub */
+    .github-btn {
+      margin-top: 15px;
+      padding: 10px;
+      background: #24292e;
+      color: white;
+      border-radius: 8px;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 15px;
+    }
+
+    .hint { font-size:20px; color:#090707; margin-top:8px; }
+    .reset {
+      margin-top:8px;
+      background: transparent;
+      color:#0b0b0d;
+      border: 1px dashed #f51f02;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>✅ Cek Umur</h1>
+    <p class="small">tanggal maneh bijil dina memek.</p>
+
+    <input type="date" id="tglLahir" max="" />
+
+    <div class="row">
+      <input type="number" id="tahun" placeholder="Taun" min="1950" max="2025" />
+      <input type="number" id="bulan" placeholder="Bulan (1-12)" min="1" max="12" />
+    </div>
+    <input type="number" id="hari" placeholder="Hari (1-31)" min="1" max="31" />
+
+    <button onclick="cekUmur()">japri malaikat</button>
+    <button class="reset" onclick="resetForm()">tobat</button>
+
+    <div id="hasil"></div>
+    <div class="hint">Hasil pondok umur atau panjang umur (pondok umur/gede dosa/bau taneh).</div>
+
+    <!-- Link Repo GitHub -->
+<div style="margin-top:15px;">
+  <a href="https://github.com/kingkadal/cek-umur" 
+     target="_blank" 
+     style="color:#000; font-weight:bold; text-decoration:none;">
+     🔗 Lihat Repository GitHub
+  </a>
+</div>
+  </div>
+
+  <script>
+    // Set tanggal maksimal = hari ini
+    (function setMaxDate() {
+      const today = new Date();
+      const t = today.getFullYear();
+      const b = String(today.getMonth() + 1).padStart(2, '0');
+      const h = String(today.getDate()).padStart(2, '0');
+      document.getElementById('tglLahir').max = `${t}-${b}-${h}`;
+    })();
+
+    function resetForm() {
+      document.getElementById('tglLahir').value = '';
+      document.getElementById('tahun').value = '';
+      document.getElementById('bulan').value = '';
+      document.getElementById('hari').value = '';
+      document.getElementById('hasil').innerHTML = '';
+    }
+
+    function parseInputDate() {
+      const dateInput = document.getElementById('tglLahir').value;
+      if (dateInput) return new Date(dateInput + "T00:00:00");
+
+      const tahun = parseInt(document.getElementById('tahun').value);
+      const bulan = parseInt(document.getElementById('bulan').value);
+      const hari = parseInt(document.getElementById('hari').value);
+
+      if (!isNaN(tahun) && !isNaN(bulan) && !isNaN(hari)) {
+        return new Date(tahun, bulan - 1, hari, 0, 0, 0);
+      }
+
+      return null;
+    }
+
+    function cekUmur() {
+      const hasilEl = document.getElementById('hasil');
+      hasilEl.style.color = '#000';
+      hasilEl.innerText = '';
+
+      const lahir = parseInputDate();
+      if (!lahir || isNaN(lahir.getTime())) {
+        hasilEl.style.color = 'red';
+        hasilEl.innerText = 'Masukkan tanggal lahir yang valid.';
+        return;
+      }
+
+      const sekarang = new Date();
+      if (lahir > sekarang) {
+        hasilEl.style.color = 'red';
+        hasilEl.innerText = 'Tanggal lahir tidak boleh di masa depan.';
+        return;
+      }
+
+      let tahun = sekarang.getFullYear() - lahir.getFullYear();
+      let bulan = sekarang.getMonth() - lahir.getMonth();
+      let hari = sekarang.getDate() - lahir.getDate();
+
+      if (hari < 0) {
+        const prevMonth = new Date(sekarang.getFullYear(), sekarang.getMonth(), 0);
+        hari += prevMonth.getDate();
+        bulan -= 1;
+      }
+      if (bulan < 0) {
+        bulan += 12;
+        tahun -= 1;
+      }
+
+      const bagian = [];
+      if (tahun > 0) bagian.push(tahun + " tahun");
+      if (bulan > 0) bagian.push(bulan + " bulan");
+      if (hari > 0) bagian.push(hari + " hari");
+      if (bagian.length === 0) bagian.push("0 hari");
+
+      const usiaTeks = bagian.join(", ");
+
+      let kategori = '';
+      if (tahun < 1) kategori = 'panjang umur';
+      else if (tahun < 17) kategori = 'gede dosa';
+      else if (tahun < 18) kategori = 'kurang amal';
+      else if (tahun < 19) kategori = 'pondok umur';
+      else if (tahun < 20) kategori = 'bau taneh';
+
+      hasilEl.style.color = '#1a3a8a';
+      hasilEl.innerHTML = `
+        <div>Usia: <strong>${usiaTeks}</strong></div>
+        <div style="margin-top:6px">Kategori: <strong>${kategori}</strong></div>
+      `;
+    }
+  </script>
+
+</body>
+</html>
